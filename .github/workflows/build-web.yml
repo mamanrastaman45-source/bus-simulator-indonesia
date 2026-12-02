@@ -16,22 +16,46 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract project
+      - name: Extract project ZIP
         run: |
-          mkdir source
-          unzip -q *.zip -d source
-          echo "PROJECT=$(find source -name project.godot -printf '%h\n' | head -1)" >> $GITHUB_ENV
+          ZIP_FILE=$(find . -maxdepth 1 -name '*.zip' | head -1)
+          test -n "$ZIP_FILE"
+          mkdir -p source
+          unzip -q "$ZIP_FILE" -d source
 
-      - name: Build Godot Web
-        uses: barichello/godot-ci:4.3.0
+          PROJECT_DIR=$(dirname "$(find source -name project.godot -print -quit)")
+          test -n "$PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Setup Godot 4
+        uses: chickensoft-games/setup-godot@v1
         with:
-          args: --headless --path "$PROJECT" --export-release "Web" build/index.html
+          version: 4.3.0
+          use-dotnet: false
+          include-templates: true
 
-      - name: Upload Pages
+      - name: Build Web game
+        run: |
+          mkdir -p "$PROJECT_DIR/build"
+          godot --headless \
+            --path "$PROJECT_DIR" \
+            --export-release "Web" \
+            "$PROJECT_DIR/build/index.html"
+
+      - name: Verify build
+        run: |
+          test -f "$PROJECT_DIR/build/index.html"
+          ls -lh "$PROJECT_DIR/build"
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: source/BUS_SIMULATOR_INDONESIA_V1/build
@@ -39,8 +63,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
+
     steps:
-      - name: Deploy
+      - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
