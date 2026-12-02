@@ -19,9 +19,9 @@ jobs:
 
     steps:
       - name: Configure Pages
-  uses: actions/configure-pages@v5
-  with:
-    enablement: true
+        uses: actions/configure-pages@v5
+        with:
+        enablement: true
 
       - name: Extract project ZIP
         id: extract
@@ -59,13 +59,13 @@ jobs:
         env:
           PROJECT_DIR: ${{ steps.extract.outputs.project_dir }}
         run: |
-          test -f "$PROJECT_DIR/build/index.html"
+          test -f "$PROJECT_DIR/build/index.htm
           ls -lh "$PROJECT_DIR/build"
 
       - name: Configure Pages
-  uses: actions/configure-pages@v5
-  with:
-    enablement: true
+        uses: actions/configure-pages@v5
+        with:
+        enablement: true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
