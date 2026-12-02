@@ -1,0 +1,46 @@
+
+name: Build PO NUSANTARA Web
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+      - '.github/workflows/build-web.yml'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          mkdir source
+          unzip -q *.zip -d source
+          echo "PROJECT=$(find source -name project.godot -printf '%h\n' | head -1)" >> $GITHUB_ENV
+
+      - name: Build Godot Web
+        uses: barichello/godot-ci:4.3.0
+        with:
+          args: --headless --path "$PROJECT" --export-release "Web" build/index.html
+
+      - name: Upload Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: source/BUS_SIMULATOR_INDONESIA_V1/build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - name: Deploy
+        uses: actions/deploy-pages@v4
