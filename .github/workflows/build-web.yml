@@ -18,8 +18,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Configure Pages
+  uses: actions/configure-pages@v5
+  with:
+    enablement: true
 
       - name: Extract project ZIP
         id: extract
@@ -61,7 +63,9 @@ jobs:
           ls -lh "$PROJECT_DIR/build"
 
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+  uses: actions/configure-pages@v5
+  with:
+    enablement: true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
