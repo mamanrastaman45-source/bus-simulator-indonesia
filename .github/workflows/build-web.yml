@@ -18,21 +18,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-        with:
-        enablement: true
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Extract project ZIP
         id: extract
         run: |
           ZIP_FILE=$(find . -maxdepth 1 -name '*.zip' -print -quit)
           test -n "$ZIP_FILE"
+
           mkdir -p source
           unzip -q "$ZIP_FILE" -d source
 
-          PROJECT_DIR=$(dirname "$(find source -name project.godot -print -quit)")
-          test -f "$PROJECT_DIR/project.godot"
+          PROJECT_FILE=$(find source -name project.godot -print -quit)
+          test -n "$PROJECT_FILE"
+
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
           echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
 
       - name: Setup Godot 4
@@ -47,9 +48,8 @@ jobs:
           PROJECT_DIR: ${{ steps.extract.outputs.project_dir }}
         run: |
           cd "$PROJECT_DIR"
+
           mkdir -p build
-          pwd
-          ls -ld build
 
           godot --headless --path . \
             --export-release "Web" \
@@ -59,13 +59,13 @@ jobs:
         env:
           PROJECT_DIR: ${{ steps.extract.outputs.project_dir }}
         run: |
-          test -f "$PROJECT_DIR/build/index.htm
+          test -f "$PROJECT_DIR/build/index.html"
           ls -lh "$PROJECT_DIR/build"
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
-        enablement: true
+          enablement: true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -75,6 +75,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
 
